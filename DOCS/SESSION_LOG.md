@@ -32,3 +32,24 @@
 
 ### На чому зупинились / Наступна сесія
 - Готово до старту **Фази 2**: ORM-моделі БД, перша міграція Alembic та JWT-автентифікація (Backend + Frontend).
+
+
+---
+
+## Сесія 2 — 2026-12-26
+
+### Виконано (Фаза 2)
+- **ORM-моделі SQLAlchemy 2.0 (`backend/app/models/`)**: створено всі 10 таблиць (`users`, `categories`, `materials`, `material_chunks` із `Vector(768)` та HNSW `vector_cosine_ops`, `tests`, `questions`, `test_attempts`, `attempt_answers`, `chat_sessions`, `chat_messages`) і підключено до `alembic/env.py`.
+- **Міграція Alembic**: згенеровано й застосовано `4805ac02fc61_initial_schema.py` із `CREATE EXTENSION IF NOT EXISTS vector`, усіма таблицями та індексами.
+- **Автентифікація Backend (`backend/app/core/security.py`, `backend/app/schemas/auth.py`, `backend/app/api/auth.py`)**: реалізовано хешування паролів через stdlib `hashlib.scrypt` і підпис/перевірку `HS256` JWT через stdlib `hmac` без додаткових залежностей; додано `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/me` із `httpOnly` cookie та залежність `get_current_user`.
+- **Автентифікація Frontend (`frontend/src/`)**: додано `shadcn/ui` `Input`/`Label`, методи авторизації в `lib/api.ts`, контекст `AuthProvider`, `AuthGuard`, динамічний `SiteHeader` і сторінки `/login`, `/register`, `/profile`.
+- **Production-like UI**: прибрано згадки про фази розробки, внутрішній `HealthBadge` та неклікабельні пункти навігації; зафіксовано постійне правило в `AGENTS.md`.
+
+### Верифікація
+- **Alembic**: `uv run --directory backend alembic upgrade head` (`-> 4805ac02fc61`) та `alembic check` → `No new upgrade operations detected.` (exit 0).
+- **Backend `pylint`**: `uv run --directory backend pylint app` → **`10.00/10`** (exit 0).
+- **Backend `pytest`**: `uv run --directory backend pytest` → **`3 passed in 1.89s`** (`test_health.py` + `test_auth.py`).
+- **Frontend `next build`**: `npm --prefix frontend run build` → успішна збірка та перевірка типів маршрутів `/`, `/login`, `/register`, `/profile` (exit 0).
+
+### На чому зупинились / Наступна сесія
+- Готово до старту **Фази 3**: API категорій і матеріалів із фільтрацією за рівнями, seed-скрипт бази знань (`Python`, `SQL`, `Docker`) та Markdown-рідер на фронтенді.

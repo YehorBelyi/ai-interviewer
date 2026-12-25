@@ -10,3 +10,6 @@ good-names = i,j,k,db,id,_
 [MESSAGES CONTROL]
 disable =
     too-few-public-methods
+
+[SIMILARITIES]
+min-similarity-lines = 12

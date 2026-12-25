@@ -12,6 +12,7 @@ class Settings(BaseSettings):
     jwt_secret_key: str = "dev-only-change-me-in-production-32chars"
     jwt_algorithm: str = "HS256"
     access_token_expire_minutes: int = 1440
+    cookie_secure: bool = False
 
     google_api_key: str = ""
     gemini_chat_model: str = "gemini-3.5-flash"

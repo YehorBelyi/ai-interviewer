@@ -4,6 +4,7 @@
 > 1. На старті **кожної нової сесії** ознайомся з цим файлом (`AGENTS.md` завантажується автоматично) та останнім записом у `DOCS/SESSION_LOG.md`.
 > 2. Після завершення етапу або сесії **обов'язково онови** чекліст `Development Roadmap`, секцію `Current State & Next Exact Step` нижче та додай новий датований запис у `DOCS/SESSION_LOG.md`.
 > 3. Дотримуйся дисципліни **`ponytail` (YAGNI)**: мінімум коду, жодних зайвих шарів, брокерів чи абстракцій без реальної потреби; перевіряй зміни (`pylint`, `pytest`, `npm run build`).
+> 4. Інтерфейс завжди має бути **production-like**: жодних згадок про фази розробки, dev-заглушок, мертвих пунктів навігації чи технічних health-бейджів інфраструктури в користувацькому UI.
 
 ---
 
@@ -69,17 +70,19 @@ ai-interviewer/
 │   ├── alembic.ini & alembic/
 │   ├── app/
 │   │   ├── main.py           # FastAPI app, CORS, lifespan, routers
-│   │   ├── api/health.py     # GET /api/health (Postgres + pgvector + Redis)
-│   │   ├── core/config.py    # Pydantic Settings
-│   │   └── db/               # base.py, session.py, redis.py
-│   └── tests/test_health.py
+│   │   ├── api/              # health.py, auth.py
+│   │   ├── core/             # config.py, security.py (scrypt + HS256 JWT)
+│   │   ├── db/               # base.py, session.py, redis.py
+│   │   ├── models/           # user, category, material, test, attempt, chat
+│   │   └── schemas/          # auth.py
+│   └── tests/                # test_health.py, test_auth.py
 └── frontend/
     ├── Dockerfile
     ├── components.json       # shadcn/ui config
     ├── package.json
     └── src/
-        ├── app/              # layout.tsx, page.tsx, globals.css
-        ├── components/       # ui/{button,card,badge}.tsx, health-badge.tsx
+        ├── app/              # layout.tsx, page.tsx, login/, register/, profile/
+        ├── components/       # ui/{button,card,badge,input,label}.tsx, auth-provider, auth-guard, site-header
         └── lib/              # api.ts, utils.ts
 ```
 
@@ -128,7 +131,7 @@ git push origin main
 ## 6. Development Roadmap & Progress Tracker
 
 - [x] **Фаза 1** — Інфраструктура, GitHub-репозиторій, система контексту ШІ (`AGENTS.md` + `DOCS/SESSION_LOG.md`) та робочі каркаси FastAPI (`pgvector` + Redis + Alembic + Pylint) і Next.js (`shadcn/ui`).
-- [ ] **Фаза 2** — ORM-моделі БД, перша міграція Alembic (`vector` + таблиці + HNSW-індекс) та JWT-автентифікація (`register`, `login`, `logout`, `me` через `httpOnly` cookie + сторінки `/login` і `/register`).
+- [x] **Фаза 2** — ORM-моделі БД, перша міграція Alembic (`vector` + таблиці + HNSW-індекс) та JWT-автентифікація (`register`, `login`, `logout`, `me` через `httpOnly` cookie + сторінки `/login` і `/register`).
 - [ ] **Фаза 3** — Категорії (`Python`, `SQL`, `Docker`), навчальні матеріали з фільтрацією за рівнями (`junior`/`middle`/`senior`), seed-скрипт бази знань та Markdown-рідер на фронтенді.
 - [ ] **Фаза 4** — RAG-пайплайн (`pgvector` 768d, LangChain + Gemini) та ІТ-чат з ШІ (**Функція А**).
 - [ ] **Фаза 5** — Рушій тестування (single-choice) + миттєве пояснення помилок від ШІ з Redis-кешем і записом у БД (**Функція Б**).
@@ -139,9 +142,9 @@ git push origin main
 
 ## 7. Current State & Next Exact Step
 
-- **Завершено:** Фаза 1 (2026-12-25) — інфраструктура, приватний GitHub-репо `YehorBelyi/ai-interviewer`, каркаси Backend + Frontend, перевірки Docker/Pylint/Alembic/Pytest/Next build.
-- **Наступний крок (Фаза 2):**
-  1. Створити SQLAlchemy ORM-моделі в `backend/app/models/` (`user.py`, `category.py`, `material.py`, `test.py`, `attempt.py`, `chat.py`) та підключити їх у `alembic/env.py`.
-  2. Згенерувати й застосувати першу міграцію Alembic (`CREATE EXTENSION IF NOT EXISTS vector`, усі таблиці, HNSW-індекс на `material_chunks.embedding`).
-  3. Реалізувати безпеку (`backend/app/core/security.py`: хешування паролів + JWT) і роутер `backend/app/api/auth.py` (`/api/auth/register`, `/api/auth/login`, `/api/auth/logout`, `/api/auth/me`) + тести.
-  4. Створити сторінки `/login` та `/register` на Next.js + `shadcn/ui` і базовий auth-guard.
+- **Завершено:** Фаза 2 (2026-12-26) — 10 ORM-моделей SQLAlchemy 2.0, міграція Alembic `4805ac02fc61_initial_schema` (`vector` + HNSW `vector_cosine_ops`), `scrypt` + HS256 JWT `httpOnly` cookie автентифікація (`/api/auth/*`), сторінки `/login`, `/register`, `/profile` + `AuthGuard` і `SiteHeader`.
+- **Наступний крок (Фаза 3):**
+  1. Створити API категорій і навчальних матеріалів (`backend/app/api/categories.py`, `backend/app/api/materials.py` або єдиний роутер каталогу) із фільтрацією за категорією та рівнем (`junior`/`middle`/`senior`) і кешуванням каталогу в Redis.
+  2. Написати ідемпотентний seed-скрипт (`backend/app/db/seed.py`) із початковими категоріями (`Python`, `SQL`, `Docker`) та структурованими Markdown-матеріалами для різних рівнів.
+  3. Додати інтеграційні тести для ендпоінтів категорій і матеріалів (`backend/tests/test_materials.py`).
+  4. Реалізувати сторінку каталогу матеріалів (`/materials`) з фільтрами за категорією та рівнем і Markdown-рідер (`/materials/[id]`) на фронтенді.
