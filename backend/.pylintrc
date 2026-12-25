@@ -1,0 +1,12 @@
+[MAIN]
+ignore-paths = ^alembic/versions/.*$
+
+[FORMAT]
+max-line-length = 100
+
+[BASIC]
+good-names = i,j,k,db,id,_
+
+[MESSAGES CONTROL]
+disable =
+    too-few-public-methods
