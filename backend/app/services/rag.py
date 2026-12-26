@@ -1,6 +1,7 @@
 """RAG indexing, pgvector cosine search, and Gemini mentor service."""
 
 import asyncio
+from dataclasses import dataclass
 import math
 import sys
 from typing import Any
@@ -32,6 +33,31 @@ SYSTEM_PROMPT = (
     "надай точну технічну відповідь.\n"
     "4. За потреби додавай короткі й коректні приклади коду."
 )
+
+
+EXPLAIN_SYSTEM_PROMPT = (
+    "Ти — практичний AI-ментор платформи AI-Interviewer для підготовки "
+    "ІТ-розробників. Поясни помилку студента українською мовою у чистому "
+    "Markdown (орієнтовно 100–160 слів).\n"
+    "Структура відповіді:\n"
+    "1. Чому обраний варіант є помилковим.\n"
+    "2. Чому правильний варіант є вірним (адаптуй глибину під рівень {level}).\n"
+    "3. Короткий приклад коду або правило для запам'ятовування, якщо це доречно."
+)
+OPTION_LABELS = ("A", "B", "C", "D")
+
+
+@dataclass(frozen=True)
+class MistakeContext:
+    """Structured question and answer context for AI mistake explanation."""
+
+    category_name: str
+    level: str
+    question_text: str
+    options: list[str]
+    selected_index: int
+    correct_index: int
+    base_explanation: str
 
 
 class RagUnavailableError(RuntimeError):
@@ -274,6 +300,40 @@ class RagService:
         except (ChatGoogleGenerativeAIError, GoogleGenerativeAIError, ValueError, OSError) as exc:
             raise RagUnavailableError(
                 f"Не вдалося отримати відповідь від Gemini: {exc}"
+            ) from exc
+
+        text = getattr(response, "text", None) or str(response.content)
+        return text.strip()
+
+    async def explain_mistake(self, ctx: MistakeContext) -> str:
+        """Generate a concise Ukrainian Markdown explanation for a wrong test answer."""
+        _require_gemini_key()
+        options_block = "\n".join(
+            f"{OPTION_LABELS[idx]}. {option}"
+            for idx, option in enumerate(ctx.options)
+        )
+        selected_label = OPTION_LABELS[ctx.selected_index]
+        correct_label = OPTION_LABELS[ctx.correct_index]
+        messages: list[BaseMessage] = [
+            SystemMessage(content=EXPLAIN_SYSTEM_PROMPT.format(level=ctx.level)),
+            HumanMessage(
+                content=(
+                    f"Категорія: {ctx.category_name} ({ctx.level})\n"
+                    f"Питання: {ctx.question_text}\n\n"
+                    f"Варіанти:\n{options_block}\n\n"
+                    f"Помилковий вибір студента: {selected_label}. "
+                    f"{ctx.options[ctx.selected_index]}\n"
+                    f"Правильна відповідь: {correct_label}. "
+                    f"{ctx.options[ctx.correct_index]}\n"
+                    f"Базове пояснення: {ctx.base_explanation}"
+                )
+            ),
+        ]
+        try:
+            response = await self._build_chat_model().ainvoke(messages)
+        except (ChatGoogleGenerativeAIError, GoogleGenerativeAIError, ValueError, OSError) as exc:
+            raise RagUnavailableError(
+                f"Не вдалося згенерувати пояснення помилки: {exc}"
             ) from exc
 
         text = getattr(response, "text", None) or str(response.content)

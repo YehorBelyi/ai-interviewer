@@ -113,3 +113,27 @@
 - Додано `.gitignore` винятки для ефемерних кешів `.impeccable/`, створено `PRODUCT.md` і `DESIGN.md`.
 - Оновлено шрифти (`IBM Plex Sans` + `IBM Plex Mono` через `next/font/google` з `latin` + `cyrillic`), кобальтово-сланцеві CSS-токени WCAG AA у `globals.css` (`text-wrap: balance/pretty`, `::selection`, `caret-color`), семантичні варіанти бейджів рівнів (`junior`/`middle`/`senior` + `levelBadgeVariant`) і `Input` (`h-10`, `bg-background`).
 - Усунуто всі знахідки `impeccable detect`: `side-tab` (`border-l-4`) у `MarkdownContent`, `skipped-heading` (`h1` → `h3`) на `/` і `/materials`, `numbered-section-labels` (`01/02/03`) і зайві рамки карток на `/`; уніфіковано звертання на «Ви» у `/login` і `/register`.
+
+
+---
+
+## Сесія 5 — 2026-12-26
+
+### Виконано (Фаза 5)
+- **Робоча гілка для безпечного fallback**: створено `feat/phase-5-testing` від `main` (`2f8207b`), після повної верифікації злито fast-forward у `main`.
+- **Конфіг, Redis-кеш і опційна автентифікація (`backend/app/core/config.py`, `backend/app/db/redis.py`, `backend/app/api/auth.py`, `backend/app/api/materials.py`, `backend/app/schemas/material.py`)**: додано `explain_rate_limit_per_minute` (`30`) та `explain_cache_ttl_seconds` (`604800` / 7 днів); винесено спільні `cache_get`/`cache_set` у `app/db/redis.py`; додано `get_optional_user` та `tests_count` у `CategoryResponse` (`GET /api/categories` без Cartesian-product join).
+- **Seed тестів (`backend/app/db/seed_tests_data.py`, `backend/app/db/seed.py`)**: додано 9 ідемпотентних single-choice тестів (45 питань, 4 варіанти, 1 правильний, прив'язані до 9 конспектів `Python`/`SQL`/`Docker` × `junior`/`middle`/`senior`); інтегровано `seed_tests` у `seed_knowledge_base` зі збереженням 2-кортежного повернення.
+- **ШІ-пояснення помилок (`backend/app/services/rag.py`)**: додано `MistakeContext`, `EXPLAIN_SYSTEM_PROMPT` та `RagService.explain_mistake(ctx)` для генерації стислого україномовного Markdown-розбору помилки.
+- **API тестування (`backend/app/schemas/test.py`, `backend/app/api/tests.py`, `backend/app/main.py`)**: реалізовано `GET /api/tests` (фільтри `category`, `level`, Redis-кеш), `GET /api/tests/{id}` (без `correct_index` і `base_explanation`), `POST /api/tests/{id}/attempts` (створення/відновлення/`force_new`), `GET /api/attempts`, `GET /api/attempts/{id}` (із перевіркою власника) та `POST /api/attempts/{id}/answers` (`FOR UPDATE`, 7-денний Redis-кеш `explain:{question_id}:{selected_index}`, rate-limiting `rate:{user_id}:explain` лише на cache miss, збереження `ai_explanation` у БД і тиха деградація до `base_explanation` при недоступності Gemini).
+- **Тести (`backend/tests/test_tests.py`)**: перевірено ідемпотентність і валідність seed (усі 9 комбінацій), фільтрацію/кеш каталогу, відсутність витоку відповідей, життєвий цикл спроби й відновлення, 7-денний Redis-кеш та обхід rate limit на cache hit, ізоляцію спроб (`404`), `429` на cache miss та тиху деградацію при `RagUnavailableError`.
+- **Frontend (`frontend/src/`)**: розширено `lib/api.ts`, оновлено `SiteHeader` (посилання «Тести»), головну сторінку `/` та `/materials/[id]` («Перевірити знання з теми»); створено `/tests` (каталог із URL-фільтрами, пошуком, кнопкою «Мій рівень» і статусом спроб) та `/tests/[id]` (інтерактивний тест-раннер, навігація питаннями, inline-підсвітка коду, семантичний розбір помилки з AI-поясненням у `MarkdownContent` і підсумковий екран).
+
+### Верифікація
+- **Alembic**: `uv run --directory backend alembic check` → `No new upgrade operations detected.` (exit 0).
+- **Seed CLI**: `uv run --directory backend python -m app.db.seed` → ідемпотентне виконання без дублікатів (exit 0).
+- **Backend `pylint`**: `uv run --directory backend pylint app` → **`10.00/10`** (exit 0).
+- **Backend `pytest`**: `uv run --directory backend pytest` → **`12 passed in 4.64s`** (`test_auth.py`, `test_chat.py`, `test_health.py`, `test_materials.py`, `test_tests.py`).
+- **Frontend `next build`**: `npm --prefix frontend run build` → Next.js `15.5.31`, успішна збірка маршрутів `/`, `/login`, `/register`, `/profile`, `/materials`, `/materials/[id]`, `/tests`, `/tests/[id]`, `/chat` (exit 0).
+
+### На чому зупинились / Наступна сесія
+- Готово до старту **Фази 6**: динамічна ШІ-генерація навчальних матеріалів (з автоіндексацією у `pgvector`) та персоналізованих тестів під рівень і помилки студента.

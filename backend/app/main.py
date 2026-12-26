@@ -11,6 +11,7 @@ from app.api.auth import router as auth_router
 from app.api.chat import router as chat_router
 from app.api.health import router as health_router
 from app.api.materials import router as materials_router
+from app.api.tests import router as tests_router
 from app.core.config import settings
 from app.db.seed import seed_knowledge_base
 from app.db.session import ASYNC_SESSION_LOCAL, engine
@@ -53,4 +54,5 @@ app.add_middleware(
 app.include_router(health_router)
 app.include_router(auth_router)
 app.include_router(materials_router)
+app.include_router(tests_router)
 app.include_router(chat_router)

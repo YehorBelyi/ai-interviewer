@@ -72,19 +72,19 @@ ai-interviewer/
 │   ├── alembic.ini & alembic/
 │   ├── app/
 │   │   ├── main.py           # FastAPI app, CORS, lifespan, routers
-│   │   ├── api/              # health.py, auth.py, materials.py, chat.py
+│   │   ├── api/              # health.py, auth.py, materials.py, tests.py, chat.py
 │   │   ├── core/             # config.py, security.py (scrypt + HS256 JWT)
-│   │   ├── db/               # base.py, session.py, redis.py, seed.py, seed_data.py
+│   │   ├── db/               # base.py, session.py, redis.py, seed.py, seed_data.py, seed_tests_data.py
 │   │   ├── models/           # user, category, material, test, attempt, chat
-│   │   ├── schemas/          # auth.py, material.py, chat.py
-│   │   └── services/         # rag.py (pgvector chunking, indexing, Gemini mentor)
-│   └── tests/                # test_health.py, test_auth.py, test_materials.py, test_chat.py
+│   │   ├── schemas/          # auth.py, material.py, test.py, chat.py
+│   │   └── services/         # rag.py (pgvector chunking, indexing, Gemini mentor & mistake explanations)
+│   └── tests/                # test_health.py, test_auth.py, test_materials.py, test_tests.py, test_chat.py
 └── frontend/
     ├── Dockerfile
     ├── components.json       # shadcn/ui config
     ├── package.json
     └── src/
-        ├── app/              # layout.tsx, page.tsx, login/, register/, profile/, materials/, chat/
+        ├── app/              # layout.tsx, page.tsx, login/, register/, profile/, materials/, tests/, chat/
         ├── components/       # ui/{button,card,badge,input,label}.tsx, auth-provider, auth-guard, main-container, site-header, markdown-content
         └── lib/              # api.ts, utils.ts
 ```
@@ -139,7 +139,7 @@ git push origin main
 - [x] **Фаза 2** — ORM-моделі БД, перша міграція Alembic (`vector` + таблиці + HNSW-індекс) та JWT-автентифікація (`register`, `login`, `logout`, `me` через `httpOnly` cookie + сторінки `/login` і `/register`).
 - [x] **Фаза 3** — Категорії (`Python`, `SQL`, `Docker`), навчальні матеріали з фільтрацією за рівнями (`junior`/`middle`/`senior`), seed-скрипт бази знань та Markdown-рідер на фронтенді.
 - [x] **Фаза 4** — RAG-пайплайн (`pgvector` 768d, LangChain + Gemini) та ІТ-чат з ШІ (**Функція А**).
-- [ ] **Фаза 5** — Рушій тестування (single-choice) + миттєве пояснення помилок від ШІ з Redis-кешем і записом у БД (**Функція Б**).
+- [x] **Фаза 5** — Рушій тестування (single-choice) + миттєве пояснення помилок від ШІ з Redis-кешем і записом у БД (**Функція Б**).
 - [ ] **Фаза 6** — Динамічна ШІ-генерація матеріалів (з автоіндексацією у RAG) та персоналізованих тестів під рівень і помилки студента (**Функція В**).
 - [ ] **Фаза 7** — Профіль студента, налаштування кабінету (`preferences`), архів пройдених тестів з питаннями та збереженими поясненнями ШІ, фінальне тестування.
 
@@ -147,8 +147,8 @@ git push origin main
 
 ## 7. Current State & Next Exact Step
 
-- **Завершено:** Фаза 4 (2026-12-26) — сервіс RAG та індексації `material_chunks` (`vector(768)` з L2-нормалізацією, chunking із збереженням code fences, HNSW `cosine_distance` пошук, CLI `python -m app.services.rag --reindex`), спільний Redis rate-limiting `rate:{user_id}:{endpoint}`, ендпоінти ІТ-чату `/api/chat/sessions` та `/api/chat/sessions/{id}/messages` із цитуванням джерел, тести `test_chat.py` (детермінований stub Gemini по реальних `pgvector` і Redis) та сторінка `/chat` на фронтенді.
-- **Наступний крок (Фаза 5):**
-  1. Створити seed-набір тестів і питань (single-choice: 4 варіанти, 1 правильний) для категорій `Python`, `SQL`, `Docker` та рівнів `junior`/`middle`/`senior`.
-  2. Реалізувати API тестування (`tests`, `test_attempts`, `attempt_answers`) і миттєве пояснення помилок від ШІ з Redis-кешем `explain:{question_id}:{selected_index}` (TTL 7 днів) та збереженням у БД.
-  3. Додати тести `backend/tests/test_tests.py` і сторінки `/tests` та `/tests/[id]` на фронтенді.
+- **Завершено:** Фаза 5 (2026-12-26) — ідемпотентний seed із 9 single-choice тестів (45 питань по `Python`, `SQL`, `Docker` × `junior`/`middle`/`senior`), API тестування (`GET /api/tests`, `GET /api/tests/{id}` без витоку правильних відповідей, `POST /api/tests/{id}/attempts`, `GET /api/attempts`, `GET /api/attempts/{id}`, `POST /api/attempts/{id}/answers`), миттєве пояснення помилок через Gemini (`RagService.explain_mistake`) із 7-денним Redis-кешем `explain:{question_id}:{selected_index}`, rate-limiting `rate:{user_id}:explain` на cache miss та тихою деградацією до `base_explanation`; тести `test_tests.py` та сторінки `/tests` і `/tests/[id]` на фронтенді.
+- **Наступний крок (Фаза 6):**
+  1. Реалізувати динамічну ШІ-генерацію нових навчальних матеріалів (`POST /api/materials/generate`) із збереженням у `materials` (`is_ai_generated=True`) та автоіндексацією у `pgvector`.
+  2. Реалізувати генерацію персоналізованих single-choice тестів (`POST /api/tests/generate`) під рівень студента та його слабкі теми/помилки з `attempt_answers`.
+  3. Додати інтеграційні тести генерації та UI-форми запуску генерації на `/materials` і `/tests`.

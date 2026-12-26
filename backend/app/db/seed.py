@@ -9,9 +9,11 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import settings
 from app.db.seed_data import SEED_CATEGORIES, SEED_MATERIALS
+from app.db.seed_tests_data import SEED_TESTS
 from app.db.session import ASYNC_SESSION_LOCAL, engine
 from app.models.category import Category
 from app.models.material import Material
+from app.models.test import Question, Test
 
 CATALOG_CACHE_PREFIX = "catalog:v1:"
 
@@ -89,7 +91,62 @@ async def seed_knowledge_base(db: AsyncSession) -> tuple[int, int]:
         await db.commit()
         await invalidate_catalog_cache()
 
+    await seed_tests(db)
     return inserted_categories, inserted_materials
+
+
+async def seed_tests(db: AsyncSession) -> tuple[int, int]:
+    """Insert missing default single-choice tests and questions idempotently."""
+    categories = {
+        cat.slug: cat for cat in (await db.scalars(select(Category))).all()
+    }
+    existing_keys = set(
+        (
+            await db.execute(
+                select(Test.category_id, Test.level, Test.title).where(
+                    Test.is_ai_generated.is_(False)
+                )
+            )
+        ).all()
+    )
+
+    inserted_tests = 0
+    inserted_questions = 0
+    for item in SEED_TESTS:
+        category = categories.get(item["category_slug"])
+        if category is None:
+            continue
+        key = (category.id, item["level"], item["title"])
+        if key in existing_keys:
+            continue
+        test_obj = Test(
+            category_id=category.id,
+            level=item["level"],
+            title=item["title"],
+            is_ai_generated=False,
+        )
+        db.add(test_obj)
+        await db.flush()
+        for order_num, q_data in enumerate(item["questions"], start=1):
+            db.add(
+                Question(
+                    test_id=test_obj.id,
+                    order_num=order_num,
+                    question_text=q_data["question_text"],
+                    options=q_data["options"],
+                    correct_index=q_data["correct_index"],
+                    base_explanation=q_data["base_explanation"],
+                )
+            )
+            inserted_questions += 1
+        existing_keys.add(key)
+        inserted_tests += 1
+
+    if inserted_tests or inserted_questions:
+        await db.commit()
+        await invalidate_catalog_cache()
+
+    return inserted_tests, inserted_questions
 
 
 async def _main() -> None:
@@ -97,8 +154,11 @@ async def _main() -> None:
     try:
         async with ASYNC_SESSION_LOCAL() as session:
             categories_added, materials_added = await seed_knowledge_base(session)
+            tests_added, questions_added = await seed_tests(session)
         print(
-            f"Seed complete: +{categories_added} categories, +{materials_added} materials."
+            f"Seed complete: +{categories_added} categories, "
+            f"+{materials_added} materials, "
+            f"+{tests_added} tests, +{questions_added} questions."
         )
     finally:
         await engine.dispose()

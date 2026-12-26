@@ -78,12 +78,18 @@ export default function HomePage() {
         <div className="flex flex-wrap gap-3 pt-1">
           {!loading && user ? (
             <>
-              <Link href="/chat" className={buttonVariants({ size: "lg" })}>
+              <Link href="/tests" className={buttonVariants({ size: "lg" })}>
+                Пройти тестування
+              </Link>
+              <Link
+                href="/chat"
+                className={buttonVariants({ variant: "outline", size: "lg" })}
+              >
                 Запитати AI-ментора
               </Link>
               <Link
                 href="/materials"
-                className={buttonVariants({ variant: "outline", size: "lg" })}
+                className={buttonVariants({ variant: "ghost", size: "lg" })}
               >
                 Перейти до матеріалів
               </Link>
@@ -97,8 +103,14 @@ export default function HomePage() {
                 Почати навчання
               </Link>
               <Link
-                href="/materials"
+                href="/tests"
                 className={buttonVariants({ variant: "outline", size: "lg" })}
+              >
+                Пройти тестування
+              </Link>
+              <Link
+                href="/materials"
+                className={buttonVariants({ variant: "ghost", size: "lg" })}
               >
                 Переглянути матеріали
               </Link>

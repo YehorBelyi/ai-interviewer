@@ -18,6 +18,27 @@ async def get_redis() -> AsyncGenerator[Redis, None]:
         await client.aclose()
 
 
+async def cache_get(redis_client: Redis, key: str) -> str | None:
+    """Fetch a cached JSON payload from Redis, degrading silently on errors."""
+    try:
+        return await redis_client.get(key)
+    except (RedisError, OSError):
+        return None
+
+
+async def cache_set(
+    redis_client: Redis,
+    key: str,
+    payload: str,
+    ttl_seconds: int,
+) -> None:
+    """Store a payload in Redis with TTL, degrading silently on errors."""
+    try:
+        await redis_client.set(key, payload, ex=ttl_seconds)
+    except (RedisError, OSError):
+        pass
+
+
 async def enforce_rate_limit(
     redis_client: Redis,
     user_id: int,

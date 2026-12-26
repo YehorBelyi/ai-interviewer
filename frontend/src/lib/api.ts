@@ -37,6 +37,7 @@ export interface Category {
   name: string;
   description: string;
   materials_count: number;
+  tests_count: number;
 }
 
 export interface MaterialSummary {
@@ -90,6 +91,72 @@ export interface ChatTurn {
   session_title: string;
   user_message: ChatMessage;
   assistant_message: ChatMessage;
+}
+
+export interface QuestionPublic {
+  id: number;
+  order_num: number;
+  question_text: string;
+  options: string[];
+}
+
+export interface TestSummary {
+  id: number;
+  category_id: number;
+  category_slug: string;
+  category_name: string;
+  level: TargetLevel;
+  title: string;
+  questions_count: number;
+  is_ai_generated: boolean;
+  created_at: string;
+}
+
+export interface TestDetail extends TestSummary {
+  questions: QuestionPublic[];
+}
+
+export interface AttemptAnswer {
+  id: number;
+  attempt_id: number;
+  question_id: number;
+  order_num: number;
+  question_text: string;
+  options: string[];
+  selected_index: number;
+  correct_index: number;
+  is_correct: boolean;
+  base_explanation: string;
+  ai_explanation: string | null;
+  answered_at: string;
+}
+
+export interface TestAttemptSummary {
+  id: number;
+  test_id: number;
+  test_title: string;
+  category_slug: string;
+  category_name: string;
+  level: TargetLevel;
+  score: number;
+  total_questions: number;
+  answered_count: number;
+  started_at: string;
+  completed_at: string | null;
+}
+
+export interface TestAttemptDetail extends TestAttemptSummary {
+  answers: AttemptAnswer[];
+}
+
+export interface SubmitAnswerResult {
+  answer: AttemptAnswer;
+  score: number;
+  total_questions: number;
+  answered_count: number;
+  is_completed: boolean;
+  completed_at: string | null;
+  explanation_cached: boolean;
 }
 
 function extractErrorMessage(body: unknown, fallback: string): string {
@@ -249,5 +316,61 @@ export async function sendChatMessage(
   return apiRequest<ChatTurn>(`/api/chat/sessions/${sessionId}/messages`, {
     method: "POST",
     body: JSON.stringify({ content }),
+  });
+}
+
+export async function fetchTests(filters?: {
+  category?: string;
+  level?: TargetLevel;
+}): Promise<TestSummary[]> {
+  const params = new URLSearchParams();
+  if (filters?.category) {
+    params.set("category", filters.category);
+  }
+  if (filters?.level) {
+    params.set("level", filters.level);
+  }
+  const query = params.toString();
+  return apiRequest<TestSummary[]>(query ? `/api/tests?${query}` : "/api/tests");
+}
+
+export async function fetchTestById(id: number): Promise<TestDetail> {
+  return apiRequest<TestDetail>(`/api/tests/${id}`);
+}
+
+export async function startTestAttempt(
+  testId: number,
+  forceNew = false
+): Promise<TestAttemptDetail> {
+  return apiRequest<TestAttemptDetail>(`/api/tests/${testId}/attempts`, {
+    method: "POST",
+    body: JSON.stringify({ force_new: forceNew }),
+  });
+}
+
+export async function fetchAttempts(
+  testId?: number
+): Promise<TestAttemptSummary[]> {
+  const query = testId ? `?test_id=${testId}` : "";
+  return apiRequest<TestAttemptSummary[]>(`/api/attempts${query}`);
+}
+
+export async function fetchAttemptById(
+  attemptId: number
+): Promise<TestAttemptDetail> {
+  return apiRequest<TestAttemptDetail>(`/api/attempts/${attemptId}`);
+}
+
+export async function submitAttemptAnswer(
+  attemptId: number,
+  questionId: number,
+  selectedIndex: number
+): Promise<SubmitAnswerResult> {
+  return apiRequest<SubmitAnswerResult>(`/api/attempts/${attemptId}/answers`, {
+    method: "POST",
+    body: JSON.stringify({
+      question_id: questionId,
+      selected_index: selectedIndex,
+    }),
   });
 }

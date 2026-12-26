@@ -149,17 +149,25 @@ export default function MaterialDetailPage() {
 
       <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
         <Link
-          href={`/materials?category=${material.category_slug}`}
-          className={buttonVariants({ variant: "outline", size: "sm" })}
+          href={`/tests?category=${material.category_slug}&level=${material.level}`}
+          className={buttonVariants({ size: "sm" })}
         >
-          Інші матеріали з {material.category_name}
+          Перевірити знання з теми
         </Link>
-        <Link
-          href="/materials"
-          className={buttonVariants({ variant: "ghost", size: "sm" })}
-        >
-          Усі матеріали
-        </Link>
+        <div className="flex flex-wrap items-center gap-2">
+          <Link
+            href={`/materials?category=${material.category_slug}`}
+            className={buttonVariants({ variant: "outline", size: "sm" })}
+          >
+            Інші матеріали з {material.category_name}
+          </Link>
+          <Link
+            href="/materials"
+            className={buttonVariants({ variant: "ghost", size: "sm" })}
+          >
+            Усі матеріали
+          </Link>
+        </div>
       </div>
     </article>
   );

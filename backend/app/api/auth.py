@@ -34,6 +34,18 @@ def _set_auth_cookie(response: Response, user_id: int) -> None:
     )
 
 
+async def get_optional_user(
+    request: Request,
+    db: AsyncSession = Depends(get_db),
+) -> User | None:
+    """Resolve the authenticated User if a valid JWT cookie is present, else None."""
+    token = request.cookies.get(COOKIE_NAME)
+    user_id = decode_access_token(token) if token else None
+    if user_id is None:
+        return None
+    return await db.get(User, user_id)
+
+
 async def get_current_user(
     request: Request,
     db: AsyncSession = Depends(get_db),

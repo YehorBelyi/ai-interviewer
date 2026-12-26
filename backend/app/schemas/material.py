@@ -53,13 +53,14 @@ def estimate_reading_minutes(content_md: str) -> int:
 
 
 class CategoryResponse(BaseModel):
-    """Public learning category with its material count."""
+    """Public learning category with its material and test counts."""
 
     id: int
     slug: str
     name: str
     description: str
     materials_count: int
+    tests_count: int = 0
 
 
 class MaterialSummaryResponse(BaseModel):

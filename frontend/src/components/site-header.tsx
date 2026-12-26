@@ -41,13 +41,16 @@ export function SiteHeader() {
             <Link href="/materials" className={navLinkClass("/materials")}>
               Матеріали
             </Link>
+            <Link href="/tests" className={navLinkClass("/tests")}>
+              Тести
+            </Link>
             <Link href="/chat" className={navLinkClass("/chat")}>
               AI-ментор
             </Link>
             {user && (
               <Link
                 href="/profile"
-                className={`hidden sm:inline ${navLinkClass("/profile")}`}
+                className={`hidden md:inline ${navLinkClass("/profile")}`}
               >
                 Особистий кабінет
               </Link>
