@@ -76,3 +76,27 @@
 
 ### На чому зупинились / Наступна сесія
 - Готово до старту **Фази 4**: індексація `material_chunks` (`vector(768)` через `langchain-google-genai`), RAG-пошук по `pgvector` та ІТ-чат із цитуванням джерел.
+
+
+---
+
+## Сесія 4 — 2026-12-26
+
+### Виконано (Фаза 4)
+- **Робоча гілка для безпечного fallback**: створено `feat/phase-4-rag-chat` від `main` (`54d0408`), після повної верифікації злито fast-forward у `main`.
+- **Redis rate-limiting (`backend/app/db/redis.py`, `backend/app/core/config.py`)**: додано `chat_rate_limit_per_minute` (`20`) та універсальну функцію `enforce_rate_limit` за ключем `rate:{user_id}:{endpoint}` із тихою деградацією при збоях Redis і відповіддю `429` при перевищенні ліміту.
+- **Схеми чату (`backend/app/schemas/chat.py`)**: додано `ChatSourceResponse`, `CreateChatSessionRequest`, `SendChatMessageRequest`, `ChatMessageResponse`, `ChatSessionResponse`, `ChatSessionDetailResponse`, `ChatTurnResponse`.
+- **RAG-сервіс та індексація (`backend/app/services/rag.py`)**: реалізовано перевірку `GOOGLE_API_KEY`, L2-нормалізацію векторів `768d`, розбиття Markdown на чанки зі збереженням fenced code blocks, обгортку над `langchain-google-genai` (`GoogleGenerativeAIEmbeddings` + `ChatGoogleGenerativeAI`), ідемпотентну індексацію `index_missing_materials`, HNSW-пошук `cosine_distance` із дедуплікацією джерел та CLI `python -m app.services.rag [--reindex]`.
+- **API ІТ-чату (`backend/app/api/chat.py`, `backend/app/main.py`)**: реалізовано `GET/POST /api/chat/sessions`, `GET/DELETE /api/chat/sessions/{session_id}` (із перевіркою власника) та `POST /api/chat/sessions/{session_id}/messages` (RAG + rate limit + автоіменування сесії + `503` за відсутності валідного `GOOGLE_API_KEY`).
+- **Тести (`backend/tests/test_chat.py`)**: перевірено L2-нормалізацію, chunking із кодовими блоками, реальну індексацію й HNSW-пошук у `pgvector` (детермінований `FakeRagService` через `dependency_overrides`), ізоляцію сесій між користувачами (`404`), видалення (`204`) та Redis rate-limiting (`429`).
+- **Frontend (`frontend/src/`)**: розширено `lib/api.ts`, створено `/chat` (адаптивний інтерфейс зі списком діалогів, швидкими стартовими питаннями, Markdown-рендерингом відповідей, клікабельними цитуваннями джерел `/materials/[id]` і збереженням чернетки при помилці), оновлено `SiteHeader` і головну сторінку `/`.
+
+### Верифікація
+- **Alembic**: `uv run --directory backend alembic check` → `No new upgrade operations detected.` (exit 0).
+- **Backend `pylint`**: `uv run --directory backend pylint app` → **`10.00/10`** (exit 0).
+- **Backend `pytest`**: `uv run --directory backend pytest` → **`8 passed in 4.18s`** (`test_auth.py`, `test_chat.py`, `test_health.py`, `test_materials.py`).
+- **Frontend `next build`**: `npm --prefix frontend run build` → Next.js `15.5.31`, успішна збірка маршрутів `/`, `/login`, `/register`, `/profile`, `/materials`, `/materials/[id]`, `/chat` (exit 0).
+
+### На чому зупинились / Наступна сесія
+- Готово до старту **Фази 5**: рушій тестування (single-choice), seed тестів і питань, миттєве пояснення помилок від ШІ з Redis-кешем `explain:{question_id}:{selected_index}` (TTL 7 днів) і збереженням у `attempt_answers`.
+- *(Примітка: для живого спілкування з Gemini у браузері на `/chat` достатньо вписати реальний `GOOGLE_API_KEY` у `.env` і перезапустити backend.)*

@@ -8,20 +8,29 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.exc import SQLAlchemyError
 
 from app.api.auth import router as auth_router
+from app.api.chat import router as chat_router
 from app.api.health import router as health_router
 from app.api.materials import router as materials_router
 from app.core.config import settings
 from app.db.seed import seed_knowledge_base
 from app.db.session import ASYNC_SESSION_LOCAL, engine
+from app.services.rag import (
+    RagService,
+    RagUnavailableError,
+    has_gemini_api_key,
+    index_missing_materials,
+)
 
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
-    """Manage startup seeding and graceful shutdown of shared connections."""
+    """Manage startup seeding, optional RAG indexing, and graceful shutdown."""
     try:
         async with ASYNC_SESSION_LOCAL() as session:
             await seed_knowledge_base(session)
-    except (SQLAlchemyError, OSError):
+            if has_gemini_api_key():
+                await index_missing_materials(session, RagService())
+    except (SQLAlchemyError, RagUnavailableError, OSError):
         pass
     yield
     await engine.dispose()
@@ -44,3 +53,4 @@ app.add_middleware(
 app.include_router(health_router)
 app.include_router(auth_router)
 app.include_router(materials_router)
+app.include_router(chat_router)

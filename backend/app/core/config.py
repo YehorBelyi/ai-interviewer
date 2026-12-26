@@ -18,6 +18,7 @@ class Settings(BaseSettings):
     gemini_chat_model: str = "gemini-3.5-flash"
     gemini_embedding_model: str = "gemini-embedding-001"
     gemini_embedding_dimensions: int = 768
+    chat_rate_limit_per_minute: int = 20
 
     cors_origins: str = "http://localhost:3000"
 

@@ -56,6 +56,42 @@ export interface MaterialDetail extends MaterialSummary {
   content_md: string;
 }
 
+export interface ChatSource {
+  material_id: number;
+  title: string;
+  category_slug: string;
+  category_name: string;
+  level: TargetLevel;
+  excerpt: string;
+  similarity: number;
+}
+
+export interface ChatMessage {
+  id: number;
+  session_id: number;
+  role: "user" | "assistant";
+  content: string;
+  sources: ChatSource[];
+  created_at: string;
+}
+
+export interface ChatSession {
+  id: number;
+  title: string;
+  created_at: string;
+}
+
+export interface ChatSessionDetail extends ChatSession {
+  messages: ChatMessage[];
+}
+
+export interface ChatTurn {
+  session_id: number;
+  session_title: string;
+  user_message: ChatMessage;
+  assistant_message: ChatMessage;
+}
+
 function extractErrorMessage(body: unknown, fallback: string): string {
   if (!body || typeof body !== "object" || !("detail" in body)) {
     return fallback;
@@ -166,4 +202,52 @@ export async function fetchMaterials(filters?: {
 
 export async function fetchMaterialById(id: number): Promise<MaterialDetail> {
   return apiRequest<MaterialDetail>(`/api/materials/${id}`);
+}
+
+export async function fetchChatSessions(): Promise<ChatSession[]> {
+  return apiRequest<ChatSession[]>("/api/chat/sessions");
+}
+
+export async function createChatSession(
+  title?: string
+): Promise<ChatSessionDetail> {
+  return apiRequest<ChatSessionDetail>("/api/chat/sessions", {
+    method: "POST",
+    body: JSON.stringify(title ? { title } : {}),
+  });
+}
+
+export async function fetchChatSession(
+  sessionId: number
+): Promise<ChatSessionDetail> {
+  return apiRequest<ChatSessionDetail>(`/api/chat/sessions/${sessionId}`);
+}
+
+export async function deleteChatSession(sessionId: number): Promise<void> {
+  const response = await fetch(`${API_BASE_URL}/api/chat/sessions/${sessionId}`, {
+    method: "DELETE",
+    cache: "no-store",
+    credentials: "include",
+  });
+  if (!response.ok) {
+    let body: unknown = null;
+    try {
+      body = await response.json();
+    } catch {
+      body = null;
+    }
+    throw new Error(
+      extractErrorMessage(body, `Помилка видалення діалогу (${response.status})`)
+    );
+  }
+}
+
+export async function sendChatMessage(
+  sessionId: number,
+  content: string
+): Promise<ChatTurn> {
+  return apiRequest<ChatTurn>(`/api/chat/sessions/${sessionId}/messages`, {
+    method: "POST",
+    body: JSON.stringify({ content }),
+  });
 }

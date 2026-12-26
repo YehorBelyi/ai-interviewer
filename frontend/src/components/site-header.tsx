@@ -41,6 +41,9 @@ export function SiteHeader() {
             <Link href="/materials" className={navLinkClass("/materials")}>
               Матеріали
             </Link>
+            <Link href="/chat" className={navLinkClass("/chat")}>
+              AI-ментор
+            </Link>
             {user && (
               <Link
                 href="/profile"
