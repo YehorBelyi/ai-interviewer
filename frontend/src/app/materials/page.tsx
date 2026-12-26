@@ -6,14 +6,13 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { BookOpen, Clock, Search, Sparkles } from "lucide-react";
 
 import { useAuth } from "@/components/auth-provider";
-import { Badge } from "@/components/ui/badge";
+import { Badge, levelBadgeVariant } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
-  CardTitle,
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import {
@@ -171,7 +170,7 @@ function MaterialsCatalogContent() {
                 }
               >
                 {cat.name}
-                <span className="ml-1.5 text-xs opacity-75">
+                <span className="ml-1.5 text-xs tabular-nums opacity-75">
                   {cat.materials_count}
                 </span>
               </Button>
@@ -270,7 +269,10 @@ function MaterialsCatalogContent() {
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-1.5">
                       <Badge variant="secondary">{item.category_name}</Badge>
-                      <Badge variant="outline" className="uppercase">
+                      <Badge
+                        variant={levelBadgeVariant(item.level)}
+                        className="uppercase"
+                      >
                         {item.level}
                       </Badge>
                       {item.is_ai_generated && (
@@ -280,14 +282,14 @@ function MaterialsCatalogContent() {
                         </Badge>
                       )}
                     </div>
-                    <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
+                    <span className="inline-flex items-center gap-1 text-xs tabular-nums text-muted-foreground">
                       <Clock className="h-3.5 w-3.5" />~{item.reading_time_minutes} хв
                     </span>
                   </div>
 
-                  <CardTitle className="text-base leading-snug group-hover:underline">
+                  <h2 className="text-base font-semibold leading-snug tracking-tight group-hover:underline">
                     {item.title}
-                  </CardTitle>
+                  </h2>
 
                   <CardDescription className="line-clamp-3 leading-relaxed">
                     {item.summary}

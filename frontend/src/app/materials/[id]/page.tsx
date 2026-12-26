@@ -6,7 +6,7 @@ import { useParams } from "next/navigation";
 import { ArrowLeft, Calendar, Clock, Sparkles } from "lucide-react";
 
 import { MarkdownContent } from "@/components/markdown-content";
-import { Badge } from "@/components/ui/badge";
+import { Badge, levelBadgeVariant } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { type MaterialDetail, fetchMaterialById } from "@/lib/api";
@@ -110,11 +110,11 @@ export default function MaterialDetailPage() {
         </Link>
 
         <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-          <span className="inline-flex items-center gap-1">
+          <span className="inline-flex items-center gap-1 tabular-nums">
             <Clock className="h-3.5 w-3.5" />~{material.reading_time_minutes} хв
             читання
           </span>
-          <span className="inline-flex items-center gap-1">
+          <span className="inline-flex items-center gap-1 tabular-nums">
             <Calendar className="h-3.5 w-3.5" />
             {new Date(material.created_at).toLocaleDateString("uk-UA")}
           </span>
@@ -126,7 +126,10 @@ export default function MaterialDetailPage() {
           <Badge variant="secondary">{material.category_name}</Badge>
         </Link>
         <Link href={`/materials?level=${material.level}`}>
-          <Badge variant="outline" className="uppercase">
+          <Badge
+            variant={levelBadgeVariant(material.level)}
+            className="uppercase"
+          >
             {material.level}
           </Badge>
         </Link>
@@ -139,7 +142,7 @@ export default function MaterialDetailPage() {
       </div>
 
       <Card>
-        <CardContent className="p-6 sm:p-8">
+        <CardContent className="p-6 sm:p-10">
           <MarkdownContent content={material.content_md} />
         </CardContent>
       </Card>

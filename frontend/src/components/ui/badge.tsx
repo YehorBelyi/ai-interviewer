@@ -13,6 +13,9 @@ const badgeVariants = cva(
         destructive:
           "border-transparent bg-destructive text-destructive-foreground",
         outline: "text-foreground",
+        junior: "border-emerald-200 bg-emerald-50 text-emerald-900",
+        middle: "border-blue-200 bg-blue-50 text-blue-900",
+        senior: "border-amber-200 bg-amber-50 text-amber-950",
       },
     },
     defaultVariants: {
@@ -20,6 +23,18 @@ const badgeVariants = cva(
     },
   }
 );
+
+export type LevelBadgeVariant = "junior" | "middle" | "senior";
+
+export function levelBadgeVariant(level: string): LevelBadgeVariant {
+  if (level === "middle") {
+    return "middle";
+  }
+  if (level === "senior") {
+    return "senior";
+  }
+  return "junior";
+}
 
 export interface BadgeProps
   extends React.HTMLAttributes<HTMLDivElement>,

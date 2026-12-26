@@ -6,12 +6,6 @@ import { BookOpen, CheckCircle2, MessageSquare, Sparkles } from "lucide-react";
 import { useAuth } from "@/components/auth-provider";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
-import {
-  Card,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 
 const FEATURES = [
   {
@@ -42,22 +36,19 @@ const FEATURES = [
 
 const STEPS = [
   {
-    number: "01",
     title: "Обирайте напрям і рівень",
     description:
       "Налаштуйте профіль під ваш цільовий грейд — Junior, Middle або Senior.",
   },
   {
-    number: "02",
-    title: "Вивчайте конспекти й тестуйтесь",
+    title: "Вивчайте конспекти й перевіряйте знання",
     description:
-      "Повторюйте ключові теми та перевіряйте знання на практичних запитаннях.",
+      "Повторюйте ключові теми та відпрацьовуйте матеріал на практичних запитаннях.",
   },
   {
-    number: "03",
     title: "Аналізуйте помилки з AI-ментором",
     description:
-      "Отримуйте миттєві пояснення, ставте уточнювальні питання та відстежуйте прогрес.",
+      "Отримуйте миттєві пояснення, ставте уточнювальні питання та відстежуйте власний прогрес.",
   },
 ];
 
@@ -65,8 +56,8 @@ export default function HomePage() {
   const { user, loading } = useAuth();
 
   return (
-    <div className="space-y-12 py-4">
-      <section className="space-y-5">
+    <div className="space-y-14 py-6">
+      <section className="max-w-3xl space-y-6">
         <div className="flex flex-wrap items-center gap-2">
           <Badge variant="secondary">Python</Badge>
           <Badge variant="secondary">SQL</Badge>
@@ -74,11 +65,11 @@ export default function HomePage() {
           <Badge variant="outline">Junior — Senior</Badge>
         </div>
 
-        <h1 className="max-w-3xl text-3xl font-bold tracking-tight sm:text-4xl">
+        <h1 className="text-3xl font-bold tracking-tight sm:text-5xl sm:leading-[1.12]">
           Платформа підготовки ІТ-розробників із персональним AI-ментором
         </h1>
 
-        <p className="max-w-2xl text-base text-muted-foreground">
+        <p className="max-w-[62ch] text-base leading-relaxed text-muted-foreground sm:text-lg">
           Вивчайте теорію за напрямами, проходьте тести відповідно до вашого
           рівня та отримуйте миттєвий розбір помилок зі збереженням історії
           підготовки.
@@ -116,40 +107,44 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="grid gap-4 md:grid-cols-2">
-        {FEATURES.map((item) => {
-          const Icon = item.icon;
-          return (
-            <Card key={item.title}>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2 text-base">
-                  <Icon className="h-4 w-4 text-primary" />
+      <section className="space-y-6">
+        <h2 className="text-xl font-semibold tracking-tight sm:text-2xl">
+          Що входить у платформу
+        </h2>
+        <div className="grid gap-x-10 gap-y-8 md:grid-cols-2">
+          {FEATURES.map((item) => {
+            const Icon = item.icon;
+            return (
+              <div key={item.title} className="space-y-2 border-t pt-5">
+                <h3 className="flex items-center gap-2.5 text-base font-semibold tracking-tight">
+                  <Icon className="h-4 w-4 shrink-0 text-primary" />
                   {item.title}
-                </CardTitle>
-                <CardDescription>{item.description}</CardDescription>
-              </CardHeader>
-            </Card>
-          );
-        })}
+                </h3>
+                <p className="max-w-[60ch] text-sm leading-relaxed text-muted-foreground">
+                  {item.description}
+                </p>
+              </div>
+            );
+          })}
+        </div>
       </section>
 
-      <section className="space-y-4">
-        <h2 className="text-xl font-semibold tracking-tight">
+      <section className="space-y-6">
+        <h2 className="text-xl font-semibold tracking-tight sm:text-2xl">
           Як проходить підготовка
         </h2>
-        <div className="grid gap-4 md:grid-cols-3">
+        <ol className="grid gap-x-8 gap-y-6 md:grid-cols-3">
           {STEPS.map((step) => (
-            <Card key={step.number}>
-              <CardHeader className="space-y-2">
-                <span className="text-xs font-semibold tracking-wider text-muted-foreground">
-                  {step.number}
-                </span>
-                <CardTitle className="text-base">{step.title}</CardTitle>
-                <CardDescription>{step.description}</CardDescription>
-              </CardHeader>
-            </Card>
+            <li key={step.title} className="space-y-2 border-t pt-5">
+              <h3 className="text-base font-semibold tracking-tight">
+                {step.title}
+              </h3>
+              <p className="text-sm leading-relaxed text-muted-foreground">
+                {step.description}
+              </p>
+            </li>
           ))}
-        </div>
+        </ol>
       </section>
     </div>
   );

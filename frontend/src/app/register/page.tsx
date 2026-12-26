@@ -61,7 +61,7 @@ export default function RegisterPage() {
         <CardHeader>
           <CardTitle className="text-xl">Реєстрація студента</CardTitle>
           <CardDescription>
-            Створи профіль, щоб зберігати прогрес, тести та пояснення від ШІ.
+            Створіть профіль, щоб зберігати прогрес, тести та пояснення від ШІ.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -137,7 +137,7 @@ export default function RegisterPage() {
           </form>
 
           <p className="mt-4 text-center text-sm text-muted-foreground">
-            Вже маєш акаунт?{" "}
+            Вже маєте акаунт?{" "}
             <Link
               href="/login"
               className="font-medium text-foreground underline underline-offset-4"

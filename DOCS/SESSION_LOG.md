@@ -106,3 +106,10 @@
 - Оптимізовано `/chat` у повноекранний адаптивний інтерфейс у стилі ChatGPT / Gemini (гілка `feat/chat-fullscreen-layout`, злито у `main`):
   - створено `frontend/src/components/main-container.tsx` для повноекранного режиму `/chat` (`h-[calc(100dvh-3.5rem)] w-full`) зі збереженням `max-w-5xl` на інших сторінках;
   - оновлено `SiteHeader` (повноширинна шапка на `/chat`) та `frontend/src/app/chat/page.tsx` (згортаний desktop-сайдбар, мобільний off-canvas drawer, центрований потік читання, закріплений нижній композер із авто-висотою, `min-w-0` захист від горизонтального переповнення кодових блоків і таблиць).
+- Повернено єдиний консистентний контейнер `SiteHeader` (`mx-auto max-w-5xl px-4`) на всіх сторінках (`1c795c7`).
+
+### Доповнення (Глобальний `impeccable` + Варіант А: дизайн-система та полірування UI)
+- Встановлено **`pbakaus/impeccable`** глобально для Antigravity (`C:\Users\Yehorr\.gemini\config\skills\impeccable`) та вимкнено телеметрію (`telemetry: off`).
+- Додано `.gitignore` винятки для ефемерних кешів `.impeccable/`, створено `PRODUCT.md` і `DESIGN.md`.
+- Оновлено шрифти (`IBM Plex Sans` + `IBM Plex Mono` через `next/font/google` з `latin` + `cyrillic`), кобальтово-сланцеві CSS-токени WCAG AA у `globals.css` (`text-wrap: balance/pretty`, `::selection`, `caret-color`), семантичні варіанти бейджів рівнів (`junior`/`middle`/`senior` + `levelBadgeVariant`) і `Input` (`h-10`, `bg-background`).
+- Усунуто всі знахідки `impeccable detect`: `side-tab` (`border-l-4`) у `MarkdownContent`, `skipped-heading` (`h1` → `h3`) на `/` і `/materials`, `numbered-section-labels` (`01/02/03`) і зайві рамки карток на `/`; уніфіковано звертання на «Ви» у `/login` і `/register`.

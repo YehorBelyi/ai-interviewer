@@ -16,7 +16,7 @@ import {
 import { AuthGuard } from "@/components/auth-guard";
 import { useAuth } from "@/components/auth-provider";
 import { MarkdownContent } from "@/components/markdown-content";
-import { Badge } from "@/components/ui/badge";
+import { Badge, levelBadgeVariant } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   type ChatMessage,
@@ -419,7 +419,10 @@ function ChatWorkspace() {
               <span className="hidden sm:inline">Новий</span>
             </Button>
             {user && (
-              <Badge variant="secondary" className="uppercase">
+              <Badge
+                variant={levelBadgeVariant(user.target_level)}
+                className="uppercase"
+              >
                 {user.target_level}
               </Badge>
             )}

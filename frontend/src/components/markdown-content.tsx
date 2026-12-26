@@ -17,25 +17,31 @@ export function MarkdownContent({ content }: MarkdownContentProps) {
             </h1>
           ),
           h2: ({ children }) => (
-            <h2 className="mt-8 scroll-m-20 border-b pb-2 text-xl font-semibold tracking-tight first:mt-0">
+            <h2 className="mb-3 mt-10 scroll-m-20 border-b pb-2 text-xl font-semibold tracking-tight first:mt-0">
               {children}
             </h2>
           ),
           h3: ({ children }) => (
-            <h3 className="mt-6 scroll-m-20 text-lg font-semibold tracking-tight">
+            <h3 className="mb-2 mt-7 scroll-m-20 text-lg font-semibold tracking-tight">
               {children}
             </h3>
           ),
-          p: ({ children }) => <p className="leading-7">{children}</p>,
+          p: ({ children }) => (
+            <p className="max-w-[70ch] leading-7">{children}</p>
+          ),
           ul: ({ children }) => (
-            <ul className="my-3 list-disc space-y-1.5 pl-6">{children}</ul>
+            <ul className="my-3 max-w-[70ch] list-disc space-y-1.5 pl-6">
+              {children}
+            </ul>
           ),
           ol: ({ children }) => (
-            <ol className="my-3 list-decimal space-y-1.5 pl-6">{children}</ol>
+            <ol className="my-3 max-w-[70ch] list-decimal space-y-1.5 pl-6">
+              {children}
+            </ol>
           ),
           li: ({ children }) => <li className="leading-7">{children}</li>,
           blockquote: ({ children }) => (
-            <blockquote className="my-4 rounded-r-md border-l-4 border-primary/40 bg-muted/60 px-4 py-3 text-sm text-muted-foreground [&>p]:m-0">
+            <blockquote className="my-5 max-w-[70ch] rounded-lg border border-primary/20 bg-accent/45 px-4 py-3.5 text-sm text-foreground/90 [&>p]:m-0">
               {children}
             </blockquote>
           ),

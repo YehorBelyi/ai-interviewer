@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 
 import { AuthGuard } from "@/components/auth-guard";
 import { useAuth } from "@/components/auth-provider";
-import { Badge } from "@/components/ui/badge";
+import { Badge, levelBadgeVariant } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -36,7 +36,10 @@ function ProfileContent() {
               <CardTitle className="text-xl">{user.full_name}</CardTitle>
               <CardDescription>{user.email}</CardDescription>
             </div>
-            <Badge variant="secondary" className="uppercase">
+            <Badge
+              variant={levelBadgeVariant(user.target_level)}
+              className="uppercase"
+            >
               {user.target_level}
             </Badge>
           </div>

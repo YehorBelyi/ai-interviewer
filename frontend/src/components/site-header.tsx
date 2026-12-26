@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 
 import { useAuth } from "@/components/auth-provider";
-import { Badge } from "@/components/ui/badge";
+import { Badge, levelBadgeVariant } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 
 export function SiteHeader() {
@@ -66,7 +66,10 @@ export function SiteHeader() {
               >
                 {user.full_name}
               </Link>
-              <Badge variant="secondary" className="uppercase">
+              <Badge
+                variant={levelBadgeVariant(user.target_level)}
+                className="uppercase"
+              >
                 {user.target_level}
               </Badge>
               <Button variant="outline" size="sm" onClick={handleLogout}>

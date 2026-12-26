@@ -46,8 +46,8 @@ export default function LoginPage() {
         <CardHeader>
           <CardTitle className="text-xl">Вхід у кабінет</CardTitle>
           <CardDescription>
-            Введи email і пароль, щоб продовжити навчання та бачити історію
-            тестів.
+            Введіть email і пароль, щоб продовжити навчання та переглядати
+            історію тестів.
           </CardDescription>
         </CardHeader>
         <CardContent>
