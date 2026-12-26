@@ -83,7 +83,7 @@ ai-interviewer/
     ├── package.json
     └── src/
         ├── app/              # layout.tsx, page.tsx, login/, register/, profile/, materials/, chat/
-        ├── components/       # ui/{button,card,badge,input,label}.tsx, auth-provider, auth-guard, site-header, markdown-content
+        ├── components/       # ui/{button,card,badge,input,label}.tsx, auth-provider, auth-guard, main-container, site-header, markdown-content
         └── lib/              # api.ts, utils.ts
 ```
 

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import { AuthProvider } from "@/components/auth-provider";
+import { MainContainer } from "@/components/main-container";
 import { SiteHeader } from "@/components/site-header";
 
 import "./globals.css";
@@ -21,7 +22,7 @@ export default function RootLayout({
       <body className="min-h-screen bg-background text-foreground">
         <AuthProvider>
           <SiteHeader />
-          <main className="mx-auto max-w-5xl px-4 py-8">{children}</main>
+          <MainContainer>{children}</MainContainer>
         </AuthProvider>
       </body>
     </html>
