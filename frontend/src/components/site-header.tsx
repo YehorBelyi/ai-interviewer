@@ -27,15 +27,9 @@ export function SiteHeader() {
       : "text-muted-foreground transition-colors hover:text-foreground";
   }
 
-  const isChatRoute = pathname === "/chat" || pathname.startsWith("/chat/");
-
   return (
     <header className="border-b">
-      <div
-        className={`flex h-14 items-center justify-between gap-4 ${
-          isChatRoute ? "w-full px-4 sm:px-6" : "mx-auto max-w-5xl px-4"
-        }`}
-      >
+      <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-4 px-4">
         <div className="flex items-center gap-4 sm:gap-6">
           <Link href="/" className="text-lg font-semibold tracking-tight">
             AI-Interviewer
