@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 
 import { useAuth } from "@/components/auth-provider";
 import { Badge } from "@/components/ui/badge";
@@ -9,6 +9,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 
 export function SiteHeader() {
   const { user, loading, logout } = useAuth();
+  const pathname = usePathname();
   const router = useRouter();
 
   async function handleLogout() {
@@ -16,21 +17,34 @@ export function SiteHeader() {
     router.push("/");
   }
 
+  function navLinkClass(href: string, activePrefix = href) {
+    const isActive =
+      href === "/"
+        ? pathname === "/"
+        : pathname === activePrefix || pathname.startsWith(`${activePrefix}/`);
+    return isActive
+      ? "font-medium text-foreground transition-colors"
+      : "text-muted-foreground transition-colors hover:text-foreground";
+  }
+
   return (
     <header className="border-b">
       <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-4 px-4">
-        <div className="flex items-center gap-6">
+        <div className="flex items-center gap-4 sm:gap-6">
           <Link href="/" className="text-lg font-semibold tracking-tight">
             AI-Interviewer
           </Link>
-          <nav className="hidden items-center gap-4 text-sm text-muted-foreground sm:flex">
-            <Link href="/" className="transition-colors hover:text-foreground">
+          <nav className="flex items-center gap-4 text-sm">
+            <Link href="/" className={`hidden sm:inline ${navLinkClass("/")}`}>
               Головна
+            </Link>
+            <Link href="/materials" className={navLinkClass("/materials")}>
+              Матеріали
             </Link>
             {user && (
               <Link
                 href="/profile"
-                className="transition-colors hover:text-foreground"
+                className={`hidden sm:inline ${navLinkClass("/profile")}`}
               >
                 Особистий кабінет
               </Link>

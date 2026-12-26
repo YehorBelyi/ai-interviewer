@@ -86,9 +86,17 @@ export default function HomePage() {
 
         <div className="flex flex-wrap gap-3 pt-1">
           {!loading && user ? (
-            <Link href="/profile" className={buttonVariants({ size: "lg" })}>
-              Перейти в кабінет
-            </Link>
+            <>
+              <Link href="/materials" className={buttonVariants({ size: "lg" })}>
+                Перейти до матеріалів
+              </Link>
+              <Link
+                href="/profile"
+                className={buttonVariants({ variant: "outline", size: "lg" })}
+              >
+                Особистий кабінет
+              </Link>
+            </>
           ) : (
             <>
               <Link
@@ -98,10 +106,10 @@ export default function HomePage() {
                 Почати навчання
               </Link>
               <Link
-                href="/login"
+                href="/materials"
                 className={buttonVariants({ variant: "outline", size: "lg" })}
               >
-                Увійти в кабінет
+                Переглянути матеріали
               </Link>
             </>
           )}

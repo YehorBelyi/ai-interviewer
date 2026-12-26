@@ -31,6 +31,31 @@ export interface LoginPayload {
   password: string;
 }
 
+export interface Category {
+  id: number;
+  slug: string;
+  name: string;
+  description: string;
+  materials_count: number;
+}
+
+export interface MaterialSummary {
+  id: number;
+  category_id: number;
+  category_slug: string;
+  category_name: string;
+  level: TargetLevel;
+  title: string;
+  summary: string;
+  reading_time_minutes: number;
+  is_ai_generated: boolean;
+  created_at: string;
+}
+
+export interface MaterialDetail extends MaterialSummary {
+  content_md: string;
+}
+
 function extractErrorMessage(body: unknown, fallback: string): string {
   if (!body || typeof body !== "object" || !("detail" in body)) {
     return fallback;
@@ -116,4 +141,29 @@ export async function fetchCurrentUser(): Promise<User | null> {
     throw new Error(`Помилка перевірки сесії (${response.status})`);
   }
   return response.json() as Promise<User>;
+}
+
+export async function fetchCategories(): Promise<Category[]> {
+  return apiRequest<Category[]>("/api/categories");
+}
+
+export async function fetchMaterials(filters?: {
+  category?: string;
+  level?: TargetLevel;
+}): Promise<MaterialSummary[]> {
+  const params = new URLSearchParams();
+  if (filters?.category) {
+    params.set("category", filters.category);
+  }
+  if (filters?.level) {
+    params.set("level", filters.level);
+  }
+  const query = params.toString();
+  return apiRequest<MaterialSummary[]>(
+    query ? `/api/materials?${query}` : "/api/materials"
+  );
+}
+
+export async function fetchMaterialById(id: number): Promise<MaterialDetail> {
+  return apiRequest<MaterialDetail>(`/api/materials/${id}`);
 }

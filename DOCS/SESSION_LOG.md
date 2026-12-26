@@ -53,3 +53,26 @@
 
 ### На чому зупинились / Наступна сесія
 - Готово до старту **Фази 3**: API категорій і матеріалів із фільтрацією за рівнями, seed-скрипт бази знань (`Python`, `SQL`, `Docker`) та Markdown-рідер на фронтенді.
+
+
+---
+
+## Сесія 3 — 2026-12-26
+
+### Виконано (Фаза 3)
+- **Робоча гілка для безпечного fallback**: створено `feat/phase-3-materials` від `main` (`49718ab`), після повної верифікації злито fast-forward у `main`.
+- **Схеми каталогу (`backend/app/schemas/material.py`)**: додано `CategoryResponse`, `MaterialSummaryResponse`, `MaterialDetailResponse`, а також допоміжні функції `extract_markdown_summary` і `estimate_reading_minutes`.
+- **Seed бази знань (`backend/app/db/seed_data.py`, `backend/app/db/seed.py`)**: створено 3 категорії (`python`, `sql`, `docker`) та 9 структурованих Markdown-конспектів (усі комбінації `category × level`), реалізовано ідемпотентний `seed_knowledge_base`, інвалідацію Redis-кешу `catalog:v1:*`, CLI `python -m app.db.seed` і безпечний автозапуск у `lifespan`.
+- **API каталогу (`backend/app/api/materials.py`)**: додано `GET /api/categories`, `GET /api/materials` (фільтри `category`, `level`) і `GET /api/materials/{material_id}` із Redis-кешем (TTL 300 с) та тихою деградацією при недоступності Redis.
+- **Тести (`backend/tests/test_materials.py`)**: додано 3 інтеграційні тести (ідемпотентність seed, фільтрація + валідація + Redis-кеш, деталі матеріалу + `404`).
+- **Frontend (`frontend/src/`)**: встановлено `react-markdown` і `remark-gfm`, розширено `lib/api.ts`, створено `MarkdownContent`, сторінку каталогу `/materials` (фільтри категорій/рівнів із URL-синхронізацією, пошук, швидка кнопка «Мій рівень», `<Suspense>`) і сторінку рідера `/materials/[id]`; оновлено `SiteHeader` і головну сторінку `/`.
+
+### Верифікація
+- **Seed CLI**: `uv run --directory backend python -m app.db.seed` → `Seed complete: +3 categories, +9 materials.` (exit 0).
+- **Alembic**: `uv run --directory backend alembic check` → `No new upgrade operations detected.` (exit 0).
+- **Backend `pylint`**: `uv run --directory backend pylint app` → **`10.00/10`** (exit 0).
+- **Backend `pytest`**: `uv run --directory backend pytest` → **`6 passed in 1.77s`** (`test_auth.py`, `test_health.py`, `test_materials.py`).
+- **Frontend `next build`**: `npm --prefix frontend run build` → Next.js `15.5.31`, успішна збірка маршрутів `/`, `/login`, `/register`, `/profile`, `/materials`, `/materials/[id]` (exit 0).
+
+### На чому зупинились / Наступна сесія
+- Готово до старту **Фази 4**: індексація `material_chunks` (`vector(768)` через `langchain-google-genai`), RAG-пошук по `pgvector` та ІТ-чат із цитуванням джерел.

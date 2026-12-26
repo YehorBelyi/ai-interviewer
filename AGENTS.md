@@ -70,19 +70,19 @@ ai-interviewer/
 │   ├── alembic.ini & alembic/
 │   ├── app/
 │   │   ├── main.py           # FastAPI app, CORS, lifespan, routers
-│   │   ├── api/              # health.py, auth.py
+│   │   ├── api/              # health.py, auth.py, materials.py
 │   │   ├── core/             # config.py, security.py (scrypt + HS256 JWT)
-│   │   ├── db/               # base.py, session.py, redis.py
+│   │   ├── db/               # base.py, session.py, redis.py, seed.py, seed_data.py
 │   │   ├── models/           # user, category, material, test, attempt, chat
-│   │   └── schemas/          # auth.py
-│   └── tests/                # test_health.py, test_auth.py
+│   │   └── schemas/          # auth.py, material.py
+│   └── tests/                # test_health.py, test_auth.py, test_materials.py
 └── frontend/
     ├── Dockerfile
     ├── components.json       # shadcn/ui config
     ├── package.json
     └── src/
-        ├── app/              # layout.tsx, page.tsx, login/, register/, profile/
-        ├── components/       # ui/{button,card,badge,input,label}.tsx, auth-provider, auth-guard, site-header
+        ├── app/              # layout.tsx, page.tsx, login/, register/, profile/, materials/
+        ├── components/       # ui/{button,card,badge,input,label}.tsx, auth-provider, auth-guard, site-header, markdown-content
         └── lib/              # api.ts, utils.ts
 ```
 
@@ -103,6 +103,7 @@ docker compose down                    # Зупинити контейнери (
 ```powershell
 uv sync --directory backend                                       # Встановити / синхронізувати залежності
 uv run --directory backend uvicorn app.main:app --reload --port 8000  # Локальний dev-сервер API
+uv run --directory backend python -m app.db.seed                   # Ідемпотентний seed бази знань
 uv run --directory backend alembic current                        # Перевірити поточну міграцію БД
 uv run --directory backend alembic upgrade head                   # Застосувати міграції
 uv run --directory backend alembic revision --autogenerate -m "msg"   # Створити нову міграцію
@@ -132,7 +133,7 @@ git push origin main
 
 - [x] **Фаза 1** — Інфраструктура, GitHub-репозиторій, система контексту ШІ (`AGENTS.md` + `DOCS/SESSION_LOG.md`) та робочі каркаси FastAPI (`pgvector` + Redis + Alembic + Pylint) і Next.js (`shadcn/ui`).
 - [x] **Фаза 2** — ORM-моделі БД, перша міграція Alembic (`vector` + таблиці + HNSW-індекс) та JWT-автентифікація (`register`, `login`, `logout`, `me` через `httpOnly` cookie + сторінки `/login` і `/register`).
-- [ ] **Фаза 3** — Категорії (`Python`, `SQL`, `Docker`), навчальні матеріали з фільтрацією за рівнями (`junior`/`middle`/`senior`), seed-скрипт бази знань та Markdown-рідер на фронтенді.
+- [x] **Фаза 3** — Категорії (`Python`, `SQL`, `Docker`), навчальні матеріали з фільтрацією за рівнями (`junior`/`middle`/`senior`), seed-скрипт бази знань та Markdown-рідер на фронтенді.
 - [ ] **Фаза 4** — RAG-пайплайн (`pgvector` 768d, LangChain + Gemini) та ІТ-чат з ШІ (**Функція А**).
 - [ ] **Фаза 5** — Рушій тестування (single-choice) + миттєве пояснення помилок від ШІ з Redis-кешем і записом у БД (**Функція Б**).
 - [ ] **Фаза 6** — Динамічна ШІ-генерація матеріалів (з автоіндексацією у RAG) та персоналізованих тестів під рівень і помилки студента (**Функція В**).
@@ -142,9 +143,8 @@ git push origin main
 
 ## 7. Current State & Next Exact Step
 
-- **Завершено:** Фаза 2 (2026-12-26) — 10 ORM-моделей SQLAlchemy 2.0, міграція Alembic `4805ac02fc61_initial_schema` (`vector` + HNSW `vector_cosine_ops`), `scrypt` + HS256 JWT `httpOnly` cookie автентифікація (`/api/auth/*`), сторінки `/login`, `/register`, `/profile` + `AuthGuard` і `SiteHeader`.
-- **Наступний крок (Фаза 3):**
-  1. Створити API категорій і навчальних матеріалів (`backend/app/api/categories.py`, `backend/app/api/materials.py` або єдиний роутер каталогу) із фільтрацією за категорією та рівнем (`junior`/`middle`/`senior`) і кешуванням каталогу в Redis.
-  2. Написати ідемпотентний seed-скрипт (`backend/app/db/seed.py`) із початковими категоріями (`Python`, `SQL`, `Docker`) та структурованими Markdown-матеріалами для різних рівнів.
-  3. Додати інтеграційні тести для ендпоінтів категорій і матеріалів (`backend/tests/test_materials.py`).
-  4. Реалізувати сторінку каталогу матеріалів (`/materials`) з фільтрами за категорією та рівнем і Markdown-рідер (`/materials/[id]`) на фронтенді.
+- **Завершено:** Фаза 3 (2026-12-26) — API категорій і матеріалів (`/api/categories`, `/api/materials`, `/api/materials/{id}`) із фільтрацією за категорією та рівнем і кешуванням у Redis (`catalog:v1:*`, TTL 300 с), ідемпотентний seed-скрипт (`Python`, `SQL`, `Docker` × `junior`/`middle`/`senior` = 9 Markdown-конспектів) з автозапуском у `lifespan`, тести `test_materials.py`, сторінки `/materials` і `/materials/[id]` з `react-markdown` + `remark-gfm`.
+- **Наступний крок (Фаза 4):**
+  1. Додати сервіс індексації `material_chunks` (`vector(768)` з L2-нормалізацією через `langchain-google-genai`) та CLI/функцію переіндексації наявних навчальних матеріалів у `pgvector`.
+  2. Реалізувати RAG-пошук (`HNSW vector_cosine_ops`) та ендпоінти ІТ-чату (`chat_sessions`, `chat_messages`) із цитуванням джерел і rate-limiting у Redis.
+  3. Додати тести для RAG-чат ендпоінтів (`backend/tests/test_chat.py`) і сторінку `/chat` на фронтенді.
